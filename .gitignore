@@ -1,0 +1,107 @@
+
+# Python environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.vscode/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datasets
+data/raw/
+data/processed/
+
+# Machine learning artifacts
+artifacts/
+*.pkl
+*.joblib
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+*.bak
+frontend/dist/
+
+test-results/
+
+playwright-report/
+
+reports/testing/
+
+.env.test
+
+.env.docker
+
+frontend/node_modules/
+
+artifacts/models/
+
+# Deployment security
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.bak
+*.pem
+*.key
+*.log
+.venv/
+frontend/node_modules/
+frontend/dist/
+data/raw/
+data/processed/
+artifacts/models/
+reports/historical_schema.sql
+
+# Release exclusions
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.bak
+*.pem
+*.key
+*.log
+*.joblib
+*.pkl
+*.pth
+*.h5
+*.parquet
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+frontend/node_modules/
+frontend/dist/
+data/raw/
+data/processed/
+artifacts/models/
+reports/
+test-results/
+playwright-report/

@@ -1,0 +1,7 @@
+{
+    "artifact":  "fraud_detector.joblib",
+    "sha256":  "3b9714050fc376ae88f2796a8649c920c531c81f9e0f669b35f4b61e55ce93fe",
+    "size_bytes":  148041,
+    "dataset":  "PaySim synthetic financial dataset",
+    "distribution":  "Separate trusted model artifact"
+}

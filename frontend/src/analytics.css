@@ -1,0 +1,75 @@
+.analytics-actions,
+.periods {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.analytics-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.period-button {
+  background: #172337;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+.period-button.selected {
+  background: #123b48;
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.demo-notice {
+  padding: 14px 17px;
+  border: 1px solid #334155;
+  background: #172337;
+  border-radius: 9px;
+  color: #cbd5e1;
+  font-size: 12px;
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.advanced-analytics .metric strong {
+  font-size: clamp(17px, 2vw, 25px);
+}
+
+.advanced-analytics .recharts-wrapper {
+  font-size: 12px;
+}
+
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.sidebar nav {
+  gap: 3px;
+}
+
+.sidebar .nav-item {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+@media (max-width: 950px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
