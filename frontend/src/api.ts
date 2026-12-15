@@ -120,6 +120,21 @@ export async function login(username: string, password: string) {
   }
 }
 
+export async function demoLogin() {
+  clearSession()
+
+  const response = await authClient.post('/auth/demo')
+  accessToken = response.data.access_token
+
+  try {
+    const profile = await api.get<User>('/auth/me')
+    return profile.data
+  } catch (error) {
+    clearSession()
+    throw error
+  }
+}
+
 export async function logout() {
   try {
     if (accessToken) {

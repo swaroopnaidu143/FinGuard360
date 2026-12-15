@@ -112,7 +112,8 @@ def custom_openapi():
         "/",
         settings.API_PREFIX + "/health",
         settings.API_PREFIX + "/auth/login",
-        settings.API_PREFIX + "/auth/refresh"
+        settings.API_PREFIX + "/auth/refresh",
+        settings.API_PREFIX + "/auth/demo"
     ]:
 
         for operation in schema["paths"].get(path, {}).values():

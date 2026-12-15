@@ -24,7 +24,8 @@ PUBLIC_ENDPOINTS = {
     ("GET", "/docs/oauth2-redirect"),
     ("GET", f"{PREFIX}/health"),
     ("POST", f"{PREFIX}/auth/login"),
-    ("POST", f"{PREFIX}/auth/refresh")
+    ("POST", f"{PREFIX}/auth/refresh"),
+    ("POST", f"{PREFIX}/auth/demo")
 }
 
 
@@ -101,6 +102,28 @@ async def security_middleware(request, call_next):
         path == f"{PREFIX}/auth/logout"
         and method == "POST"
     )
+
+    if user["username"] == "recruiter_demo":
+        allowed_reads = {
+            f"{PREFIX}/auth/me",
+            f"{PREFIX}/health",
+            f"{PREFIX}/transactions",
+            f"{PREFIX}/transactions/statistics",
+            f"{PREFIX}/fraud/model-info",
+            f"{PREFIX}/risk/assessments",
+            f"{PREFIX}/risk/alerts",
+            f"{PREFIX}/risk/reconciliations",
+            f"{PREFIX}/risk/analytics",
+        }
+
+        if not (
+            (method == "GET" and path in allowed_reads)
+            or self_service
+        ):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Restricted public demo"}
+            )
 
     forbidden = (
         (admin_only and role != "ADMIN")

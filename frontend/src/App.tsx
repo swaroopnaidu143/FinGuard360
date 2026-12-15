@@ -16,7 +16,7 @@ import {
   XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts'
 
-import { api, login, logout, errorMessage } from './api'
+import { api, login, demoLogin, logout, errorMessage } from './api'
 import type { User } from './api'
 import { getOperations, resolveSchema, parseValue } from './schema'
 import type { Operation } from './schema'
@@ -142,6 +142,19 @@ function LoginScreen({ onLogin, notice }: {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  async function exploreDemo() {
+    setLoading(true)
+    setError('')
+
+    try {
+      onLogin(await demoLogin())
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setLoading(true)
@@ -183,13 +196,31 @@ function LoginScreen({ onLogin, notice }: {
           <div className="feature"><Database /> PostgreSQL-backed operations</div>
         </div>
 
-        <small className="muted">FinGuard 360 | Development v1.0.0</small>
+        <small className="muted">FinGuard 360 | v1.0.0</small>
       </section>
 
       <section className="login-panel">
         <div className="login-card">
           <div className="brand-icon"><LockKeyhole size={28} /></div>
-          <h2>Welcome back</h2>
+          <h2>Explore FinGuard 360</h2>
+          <p className="muted">
+            A cloud-hosted financial intelligence portfolio project.
+          </p>
+          <button
+            type="button"
+            className="primary full"
+            disabled={loading}
+            onClick={exploreDemo}
+            style={{ marginTop: 16, marginBottom: 12 }}
+          >
+            <LayoutDashboard size={18} />
+            Explore Live Demo
+          </button>
+          <p className="muted">
+            No registration required. Read-only synthetic data.
+          </p>
+          <hr style={{ opacity: 0.2, margin: '22px 0' }} />
+          <h3>Administrator access</h3>
           <p className="muted">Sign in to your financial intelligence workspace.</p>
 
           {(error || notice) && (
@@ -242,7 +273,22 @@ function LoginScreen({ onLogin, notice }: {
             </button>
           </form>
 
-          <p className="security-note">Authorized users only</p>
+          <p className="security-note">
+            Public demo uses synthetic financial data.
+          </p>
+          <p style={{ textAlign: 'center' }}>
+            <a
+              href="https://github.com/swaroopnaidu143/FinGuard360"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#38bdf8' }}
+            >
+              View GitHub Source Code
+            </a>
+          </p>
+          <p className="security-note">
+            Developed by Palli Satya Swaroop Naidu
+          </p>
         </div>
       </section>
     </div>
@@ -732,7 +778,17 @@ function App() {
 
   const moduleOperations = operations.filter(operation =>
     matchesModule(operation, page) &&
-    (user.role !== 'VIEWER' || operation.method === 'get')
+    (user.role !== 'VIEWER' || operation.method === 'get') &&
+    (user.username !== 'recruiter_demo' ||
+      [
+        '/api/v1/transactions',
+        '/api/v1/transactions/statistics',
+        '/api/v1/fraud/model-info',
+        '/api/v1/risk/assessments',
+        '/api/v1/risk/alerts',
+        '/api/v1/risk/reconciliations',
+        '/api/v1/risk/analytics'
+      ].includes(operation.path))
   )
 
   return (
@@ -786,7 +842,11 @@ function App() {
           </button>
 
           <span>Workspace / {navigation.find(item => item.id === page)?.label}</span>
-          <div className="environment">Development</div>
+          <div className="environment">
+            {user.username === 'recruiter_demo'
+              ? 'Public Demo'
+              : 'FinGuard 360'}
+          </div>
         </header>
 
         <main className="content">

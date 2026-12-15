@@ -1,4 +1,6 @@
 from uuid import uuid4
+import secrets
+from datetime import datetime, timedelta, timezone
 
 from fastapi import (
     APIRouter, HTTPException, Request, Query
@@ -84,6 +86,67 @@ def login(request: LoginRequest):
         }
 
 
+@router.post("/demo")
+def demo_login():
+    with SessionLocal() as db:
+        db.execute(text(
+            "SELECT pg_advisory_xact_lock(3602026)"
+        ))
+
+        user = db.execute(text("""
+            SELECT id, username, role, is_active
+            FROM users
+            WHERE username = 'recruiter_demo'
+        """)).mappings().first()
+
+        if not user:
+            user_id = uuid4()
+
+            db.execute(text("""
+                INSERT INTO users
+                (id, username, password_hash, role)
+                VALUES (:id, 'recruiter_demo', :hash, 'VIEWER')
+            """), {
+                "id": user_id,
+                "hash": hash_password(secrets.token_urlsafe(48))
+            })
+        else:
+            if user["role"] != "VIEWER" or not user["is_active"]:
+                raise HTTPException(403, "Demo unavailable")
+            user_id = user["id"]
+
+        recent = db.execute(text("""
+            SELECT COUNT(*) FROM audit_logs
+            WHERE action = 'DEMO_LOGIN'
+            AND created_at > CURRENT_TIMESTAMP - INTERVAL '1 minute'
+        """)).scalar()
+
+        if recent >= 30:
+            raise HTTPException(429, "Demo busy. Try again shortly.")
+
+        tokens = create_session(db, user_id)
+
+        db.execute(text("""
+            UPDATE auth_sessions
+            SET expires_at = :expiry
+            WHERE refresh_hash = :hash
+        """), {
+            "expiry": datetime.now(timezone.utc) + timedelta(minutes=15),
+            "hash": hash_token(tokens["refresh_token"])
+        })
+
+        write_audit(db, user_id, "DEMO_LOGIN", "/auth/demo", 200)
+        db.commit()
+
+        return {
+            "access_token": tokens["access_token"],
+            "token_type": "bearer",
+            "expires_in": 900,
+            "username": "recruiter_demo",
+            "role": "VIEWER"
+        }
+
+
 @router.post("/refresh")
 def refresh(request: RefreshRequest):
 
@@ -98,6 +161,7 @@ def refresh(request: RefreshRequest):
                   AND s.revoked_at IS NULL
                   AND s.expires_at > CURRENT_TIMESTAMP
                   AND u.is_active = TRUE
+                  AND u.username <> 'recruiter_demo'
                 FOR UPDATE OF s
             """),
             {
